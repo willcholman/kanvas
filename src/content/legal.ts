@@ -2,7 +2,7 @@
 // the app say the same thing. Edit the app first, then copy here. The waitlist section is website only.
 export type LegalSection = readonly [heading: string, body: string];
 
-export const PRIVACY_UPDATED = "November 20, 2026";
+export const PRIVACY_UPDATED = "December 8, 2026";
 export const PRIVACY: LegalSection[] = [
   [
     "Who we are",
@@ -10,7 +10,7 @@ export const PRIVACY: LegalSection[] = [
   ],
   [
     "What you give us",
-    "Your email address and name when you sign in with an email code, Apple or Google (if you hide your email with Apple, we only get Apple's relay address). Your age group from the age question, never your date of birth. Anything you add to your profile: photo, banner, location text, arts, gym and bio. The sessions you log: art, time, duration, rounds, notes, photos, gym, the partners you tag and who can view it. Your likes, comments, follows, blocks, reports, and gym and group memberships. If you claim or add a gym, the details and proof you send us, such as a work email, website or photo of a document.",
+    "Your email address and name when you sign in with an email code, Apple or Google (if you hide your email with Apple, we only get Apple's relay address). Your age group from the age question, never your date of birth. Anything you add to your profile: photo, banner, location text, arts, gym and bio. The sessions you log: art, time, duration, rounds, notes, private journal entries, photos, gym, the partners you tag and who can view it. Your likes, comments, follows, blocks, reports, and gym and group memberships. If you claim or add a gym, the details and proof you send us, such as a work email, website or photo of a document.",
   ],
   [
     "What the app collects",
@@ -26,7 +26,7 @@ export const PRIVACY: LegalSection[] = [
   ],
   [
     "Health information",
-    "Kanvas is a training log, not a health service. We never ask about injuries, illness, weight or other health details, and we never work them out from your training. If you choose to write such details in a session note or a comment, they are seen by whoever can view that session, and you can edit or delete them at any time. Our Consumer Health Data Privacy Policy explains this in full; it is in the app under Settings and at kanvasfit.com/health-data.",
+    "Kanvas is a training log, not a health service. We never ask about injuries, illness, weight or other health details, and we never work them out from your training. If you choose to write such details in a session note or a comment, they are seen by whoever can view that session; in your private journal, only you can see them. You can edit or delete them at any time. Our Consumer Health Data Privacy Policy explains this in full; it is in the app under Settings and at kanvasfit.com/health-data.",
   ],
   [
     "Gym listings",
@@ -38,7 +38,7 @@ export const PRIVACY: LegalSection[] = [
   ],
   [
     "Who can see what",
-    "Each session has a \"Who can view\" setting: Everyone (anyone on Kanvas who can see your profile), Followers, or Only you. A private account limits Everyone to the followers you approve. Sessions set to Only you never appear in anyone else's feed and send no notifications. People you block can't see your content. Kanvas staff can see account details, including your email, to review reports, verify accounts and help with support.",
+    "Each session has a \"Who can view\" setting: Everyone (anyone on Kanvas who can see your profile), Followers, or Only you. A private account limits Everyone to the followers you approve. Sessions set to Only you never appear in anyone else's feed and send no notifications. Your private journal on a session is only ever visible to you, whatever the session's setting: not to your followers, your gym or Kanvas staff. People you block can't see your content. Kanvas staff can see account details, including your email, to review reports, verify accounts and help with support.",
   ],
   [
     "Service providers",
@@ -76,7 +76,7 @@ export const PRIVACY: LegalSection[] = [
 
 // Consumer Health Data Privacy Policy (Washington RCW 19.373, Nevada SB 370): its own page, linked
 // separately from the homepage footer. Same text as the app's legal/health-data screen.
-export const HEALTH_DATA_UPDATED = "November 20, 2026";
+export const HEALTH_DATA_UPDATED = "December 8, 2026";
 export const HEALTH_DATA: LegalSection[] = [
   [
     "What this covers",
@@ -84,11 +84,11 @@ export const HEALTH_DATA: LegalSection[] = [
   ],
   [
     "What we collect",
-    "Kanvas is a training log, not a health service. We don't ask for health information, connect to health apps or wearables, measure your body, or work out anything about your health from your training. The only health information Kanvas may hold is what you choose to write yourself, for example an injury or a recovery mentioned in a session note, title or comment. The training you log (the art, time, duration and rounds) is about your activity rather than your health, but we treat it with the same care.",
+    "Kanvas is a training log, not a health service. We don't ask for health information, connect to health apps or wearables, measure your body, or work out anything about your health from your training. The only health information Kanvas may hold is what you choose to write yourself, for example an injury or a recovery mentioned in a session note, private journal entry, title or comment. The training you log (the art, time, duration and rounds) is about your activity rather than your health, but we treat it with the same care.",
   ],
   [
     "Why we have it",
-    "Only to show your sessions and comments to you and to the people you choose with each session's \"Who can view\" setting, and to keep them in your training log until you delete them.",
+    "Only to show your sessions and comments to you and to the people you choose with each session's \"Who can view\" setting, to show your private journal to you alone, and to keep them in your training log until you delete them.",
   ],
   [
     "Where it comes from",
@@ -96,11 +96,11 @@ export const HEALTH_DATA: LegalSection[] = [
   ],
   [
     "Who we share it with",
-    "The people who can view the session under the setting you picked. Our hosting and storage provider, Supabase, stores it for us and uses it for nothing else. We don't sell consumer health data, share it with advertisers or data brokers, use it for advertising, or use it to train AI models.",
+    "The people who can view the session under the setting you picked, except your private journal, which only you can ever see: not your followers, your gym or Kanvas staff. Our hosting and storage provider, Supabase, stores it for us and uses it for nothing else. We don't sell consumer health data, share it with advertisers or data brokers, use it for advertising, or use it to train AI models.",
   ],
   [
     "Your consent and choices",
-    "Writing a health detail in a note or comment is your choice, and you choose who sees it. You can change who can view a session, edit or delete a note or comment, delete a session, or delete your account at any time, and the detail is gone from Kanvas straight away (and from our backups within 8 weeks).",
+    "Writing a health detail in a note or comment is your choice, and you choose who sees it. You can change who can view a session, edit or delete a note, private journal entry or comment, delete a session, or delete your account at any time, and the detail is gone from Kanvas straight away (and from our backups within 8 weeks).",
   ],
   [
     "Your rights",
