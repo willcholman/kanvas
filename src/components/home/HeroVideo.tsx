@@ -23,9 +23,16 @@ export function HeroVideo() {
     const v = ref.current;
     if (!v) return;
     v.muted = true;
-    v.play().catch(() => {
-      // Autoplay blocked (e.g. Low Power Mode). The poster stays visible.
+    // Play only while the hero is on screen, so the rest of the page scrolls without a video
+    // decoding behind it.
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[entries.length - 1].isIntersecting) return v.pause();
+      v.play().catch(() => {
+        // Autoplay blocked (e.g. Low Power Mode). The poster stays visible.
+      });
     });
+    io.observe(v);
+    return () => io.disconnect();
   }, [enabled]);
 
   if (!enabled) return null;

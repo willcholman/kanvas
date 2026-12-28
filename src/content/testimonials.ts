@@ -33,8 +33,8 @@ export const TESTIMONIALS: Testimonial[] = [
     tag: "Muay Thai",
   },
   {
-    photo: "/testimonials/will-h.jpg",
-    photoAlt: "Will H. training high kicks with a partner on the mats",
+    photo: "/testimonials/will-h-high-kick.webp",
+    photoAlt: "Will H. in headgear and white gloves, throwing a high kick on the mats while a small crowd watches",
     quote:
       "Being able to connect with gym friends and schedule training sessions makes me get out and train more often.",
     name: "Will H.",

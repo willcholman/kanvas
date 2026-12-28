@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "build:map": "tsx scripts/build-gym-map.ts",
-    "build:brand": "tsx scripts/build-brand-assets.ts"
+    "build:brand": "tsx scripts/build-brand-assets.ts",
+    "build:glow": "tsx scripts/build-glow.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",

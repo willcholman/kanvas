@@ -24,6 +24,7 @@ Other scripts:
 | `npm run typecheck` | TypeScript check |
 | `npm run build:map` | Rebuild `src/data/gym-map.json` from the gym spreadsheet |
 | `npm run build:brand` | Re-trace the logos and regenerate favicons and the OG image |
+| `npm run build:glow` | Re-bake the lime light behind the phone (`public/glow/`) |
 
 ## Edit content
 

@@ -5,13 +5,14 @@
  *
  * Screen geometry, in iPhone points: 393 x 852 screen, 54pt status bar on top, 34pt home indicator
  * at the bottom. `children` fill the whole screen; wrap each app screenshot in <PhoneScreen>.
+ *
+ * The shadow is a box-shadow on purpose. A `filter: drop-shadow()` here would wrap the moving
+ * screens, so the browser would blur the whole phone again on every frame. (box-shadow blur is
+ * twice the drop-shadow value for the same softness.)
  */
 export function PhoneFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div
-      className={`relative aspect-[433/892] [container-type:inline-size] ${className}`}
-      style={{ filter: "drop-shadow(0 40px 60px rgba(10,10,10,0.22)) drop-shadow(0 8px 16px rgba(10,10,10,0.12))" }}
-    >
+    <div className={`relative aspect-[433/892] [container-type:inline-size] ${className}`}>
       {/* Side buttons: action + volume on the left, power on the right. */}
       <span aria-hidden className="absolute top-[17%] -left-[0.9cqw] h-[3.6%] w-[1.2cqw] rounded-l-[1cqw] bg-[#3a3a3c]" />
       <span aria-hidden className="absolute top-[24%] -left-[0.9cqw] h-[7%] w-[1.2cqw] rounded-l-[1cqw] bg-[#3a3a3c]" />
@@ -21,7 +22,10 @@ export function PhoneFrame({ children, className = "" }: { children: React.React
       {/* Titanium edge with a soft highlight. */}
       <div
         className="absolute inset-0 rounded-[15.5cqw] p-[1.1cqw]"
-        style={{ background: "linear-gradient(145deg, #6e6e73 0%, #2c2c2e 22%, #1c1c1e 50%, #3a3a3c 78%, #8e8e93 100%)" }}
+        style={{
+          background: "linear-gradient(145deg, #6e6e73 0%, #2c2c2e 22%, #1c1c1e 50%, #3a3a3c 78%, #8e8e93 100%)",
+          boxShadow: "0 40px 120px rgba(10,10,10,0.22), 0 8px 32px rgba(10,10,10,0.12)",
+        }}
       >
         {/* Black bezel */}
         <div className="h-full w-full rounded-[14.4cqw] bg-[#050505] p-[3.4cqw]">
