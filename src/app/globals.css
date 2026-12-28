@@ -131,42 +131,44 @@ textarea:focus-visible {
 }
 
 /*
- * Kanvas-lime light behind the phone in the tour. Three layers of the brand lime (#ccff33):
- * a breathing core, a blob that drifts around it, and slow-turning rays. Soft edges come from the
- * gradients themselves (no blur filter), so animating it stays cheap. Still under reduced motion.
+ * Kanvas-lime light behind the phone in the tour (LimeGlow.tsx). Brand lime (#ccff33): a
+ * breathing core with slow-turning rays, and a blob that drifts around them. Each layer is a
+ * small baked image (npm run build:glow), so the GPU only moves and stretches two tiny textures:
+ * no gradients, masks or blur to work out while the page scrolls. Paused while off screen, and
+ * still under reduced motion.
  */
 @utility lime-glow {
-  border-radius: 9999px;
-  background: radial-gradient(closest-side, rgb(204 255 51) 0%, rgb(204 255 51 / 0.92) 26%, rgb(204 255 51 / 0.5) 52%, rgb(204 255 51 / 0.16) 76%, rgb(204 255 51 / 0) 100%);
   animation: lime-breathe 6s ease-in-out infinite;
+  will-change: scale;
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 4% -8% 20% 6%;
-    border-radius: 9999px;
-    background: radial-gradient(closest-side, rgb(204 255 51 / 0.85), rgb(204 255 51 / 0.3) 55%, rgb(204 255 51 / 0) 100%);
-    animation: lime-drift 9s ease-in-out infinite;
-    will-change: transform;
-  }
-
+  /* The rounded corners cut nothing off (the images are clear there), but keep them, and keep these as
+     backgrounds: Chrome re-samples a layer that is nothing but a square image on every frame while it
+     scales, and draws anything else once. */
+  &::before,
   &::after {
     content: "";
     position: absolute;
-    inset: -12%;
     border-radius: 9999px;
-    background: conic-gradient(
-      rgb(204 255 51 / 0) 0deg,
-      rgb(204 255 51 / 0.55) 35deg,
-      rgb(204 255 51 / 0) 80deg,
-      rgb(204 255 51 / 0.45) 140deg,
-      rgb(204 255 51 / 0) 200deg,
-      rgb(204 255 51 / 0.5) 270deg,
-      rgb(204 255 51 / 0) 330deg
-    );
-    mask: radial-gradient(closest-side, #000 30%, rgb(0 0 0 / 0.5) 60%, transparent 100%);
-    animation: lime-spin 20s linear infinite;
+    background: center / 100% 100% no-repeat;
     will-change: transform;
+  }
+
+  &::before {
+    inset: 4% -8% 20% 6%;
+    background-image: url("/glow/lime-blob.webp");
+    animation: lime-drift 9s ease-in-out infinite;
+  }
+
+  &::after {
+    inset: -12%;
+    background-image: url("/glow/lime-light.webp");
+    animation: lime-spin 20s linear infinite;
+  }
+
+  &[data-paused],
+  &[data-paused]::before,
+  &[data-paused]::after {
+    animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {

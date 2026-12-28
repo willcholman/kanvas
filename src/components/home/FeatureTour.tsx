@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { FEATURES } from "@/content/features";
+import { LimeGlow } from "./LimeGlow";
 import { PhoneFrame, PhoneScreen } from "./PhoneFrame";
 
 /*
@@ -17,6 +18,10 @@ import { PhoneFrame, PhoneScreen } from "./PhoneFrame";
  *   (phone swings to the next pose, the screen pushes to the next feature, the text swaps)
  *
  * SCROLL sets how much real scrolling one timeline screen takes, so it speeds up the whole tour.
+ *
+ * Keep it smooth: only transform and opacity change while scrolling, and everything that moves has
+ * `will-change`, so the browser slides ready-made layers around instead of repainting the text and
+ * the phone on every frame. No filters, masks or animated colours in here.
  */
 const N = FEATURES.length;
 const INTRO_HOLD = 0.3;
@@ -109,7 +114,6 @@ function PinnedTour() {
   const headX = useTransform([headA, tick] as MotionValue[], ([a]: number[]) => geo.current.cx + (geo.current.sx - geo.current.cx) * a);
   const headY = useTransform([headA, tick] as MotionValue[], ([a]: number[]) => geo.current.cy + (geo.current.sy - geo.current.cy) * a);
   const headS = useTransform([headA, tick] as MotionValue[], ([a]: number[]) => 1 + (geo.current.s - 1) * a);
-  const headColor = useTransform(headA, [0, 1], ["#0a0a0a", "#6b6b6b"]);
 
   // Phone: rises from below, tilting flat as it lands; then drifts and tilts between features.
   const rise = useTransform(t, (v) => easeOut(seg(v, INTRO_HOLD + INTRO * 0.25, FIRST)));
@@ -129,7 +133,11 @@ function PinnedTour() {
   const glowOpacity = useTransform(rise, [0.1, 0.8], [0, 1]);
   const textIn = useTransform(t, (v) => smooth(seg(v, FIRST - 0.2, FIRST + 0.05)));
   // The label leaves with the first feature: gone by the time the second feature's text appears.
-  const headOpacity = useTransform(f, (v) => 1 - smooth(seg(v, 0.05, 0.42)));
+  // On white, ink at 60.4% opacity is exactly ash (#6b6b6b), so opacity also does the colour change.
+  const headOpacity = useTransform([headA, f] as MotionValue[], ([a, v]: number[]) => (1 - 0.396 * a) * (1 - smooth(seg(v, 0.05, 0.42))));
+  // `transform` only while it shrinks: that reuses one drawing of the big heading on the way down,
+  // then lets the browser redraw the small label crisp once it lands.
+  const headLayer = useTransform(headA, (a) => (a > 0 && a < 1 ? "transform, opacity" : "opacity"));
 
   return (
     <section
@@ -146,8 +154,8 @@ function PinnedTour() {
         <motion.h2
           ref={headRef}
           id="features-title"
-          className="t-h2 absolute top-0 left-0 z-10 origin-top-left whitespace-nowrap max-md:text-[7.2vw]"
-          style={{ x: headX, y: headY, scale: headS, color: headColor, opacity: headOpacity }}
+          className="t-h2 absolute top-0 left-0 z-10 origin-top-left whitespace-nowrap text-ink max-md:text-[7.2vw]"
+          style={{ x: headX, y: headY, scale: headS, opacity: headOpacity, willChange: headLayer }}
         >
           Built for how you train.
         </motion.h2>
@@ -169,12 +177,14 @@ function PinnedTour() {
           <div className="relative flex min-h-0 items-center justify-center [perspective:1600px] md:order-2">
             <motion.div
               aria-hidden
-              className="lime-glow pointer-events-none absolute top-1/2 left-1/2 aspect-[1/1] h-[min(67svh,667px)] -translate-x-1/2 -translate-y-1/2 md:h-[min(92svh,851px)]"
+              className="pointer-events-none absolute top-1/2 left-1/2 aspect-[1/1] h-[min(67svh,667px)] -translate-x-1/2 -translate-y-1/2 will-change-[transform,opacity] md:h-[min(92svh,851px)]"
               style={{ x: glowX, y: phoneY, opacity: glowOpacity }}
-            />
+            >
+              <LimeGlow />
+            </motion.div>
             <motion.div
-              className="h-[min(56svh,560px)] md:h-[min(78svh,720px)]"
-              style={{ y: phoneY, rotateX: phoneRX, rotateY: phoneRY, rotateZ: phoneRZ, opacity: phoneOpacity, transformStyle: "preserve-3d" }}
+              className="h-[min(56svh,560px)] will-change-[transform,opacity] md:h-[min(78svh,720px)]"
+              style={{ y: phoneY, rotateX: phoneRX, rotateY: phoneRY, rotateZ: phoneRZ, opacity: phoneOpacity }}
             >
               <PhoneFrame className="h-full">
                 {FEATURES.map((feat, i) => (
@@ -198,28 +208,36 @@ function PinnedTour() {
 
 function FeatureText({ index, f, feature, centered = false }: { index: number; f: MotionValue<number>; feature: (typeof FEATURES)[number]; centered?: boolean }) {
   const opacity = useTransform(f, (v) => clamp01(1 - Math.abs(index - v) * 2.2));
-  const y = useTransform(f, (v) => (index - v) * 36);
+  // Fully faded beyond half a step, so it stops moving there too.
+  const y = useTransform(f, (v) => Math.min(0.5, Math.max(-0.5, index - v)) * 36);
   return (
-    <motion.li className={`absolute inset-x-0 top-0 ${centered ? "text-center" : ""}`} style={{ opacity, y }}>
+    <motion.li className={`absolute inset-x-0 top-0 will-change-[transform,opacity] ${centered ? "text-center" : ""}`} style={{ opacity, y }}>
       <h3 className="t-feature-title text-ink">{feature.title}</h3>
       <p className={`t-feature-body mt-3 text-ash md:mt-4 ${centered ? "mx-auto max-w-[34ch]" : "max-w-[40ch]"}`}>{feature.body}</p>
     </motion.li>
   );
 }
 
-/** One app screen inside the phone. Moving forward pushes it in from the right, like iOS navigation. */
+/**
+ * One app screen inside the phone. Moving forward pushes it in from the right, like iOS navigation.
+ * Until its turn it waits underneath the current screen rather than off to the side: browsers put
+ * off drawing what is out of view, and drawing a full screenshot mid-slide makes the scroll catch.
+ */
 function Screen({ index, f, src, alt, topColor }: { index: number; f: MotionValue<number>; src: string; alt: string; topColor: string }) {
   const x = useTransform(f, (v) => {
     const d = index - v;
-    return d >= 0 ? `${Math.min(d, 1) * 100}%` : `${Math.max(d, -1) * 30}%`;
+    if (d >= 1) return "0%"; // waiting underneath
+    return d >= 0 ? `${d * 100}%` : `${Math.max(d, -1) * 30}%`;
   });
+  const zIndex = useTransform(f, (v) => (index - v >= 1 ? N - index : N + index)); // below the phone's status bar (20)
   const dim = useTransform(f, (v) => clamp01((v - index) * 0.6)); // outgoing screen darkens slightly
+  const dimDisplay = useTransform(f, (v) => (v > index && v < index + 1 ? "block" : "none")); // only while it slides out
   return (
-    <motion.div className="absolute inset-0" style={{ x, zIndex: index }}>
+    <motion.div className="absolute inset-0 will-change-transform" style={{ x, zIndex }}>
       <PhoneScreen topColor={topColor}>
         <Image src={src} alt={alt} fill sizes="(min-width: 768px) 340px, 260px" className="object-cover object-top" />
       </PhoneScreen>
-      <motion.div aria-hidden className="absolute inset-0 bg-black" style={{ opacity: dim }} />
+      <motion.div aria-hidden className="absolute inset-0 bg-black will-change-[opacity]" style={{ opacity: dim, display: dimDisplay }} />
     </motion.div>
   );
 }
@@ -239,7 +257,9 @@ function StaticTour() {
               <p className="t-feature-body mx-auto mt-3 max-w-[40ch] text-ash md:mx-0">{feat.body}</p>
             </div>
             <div className="relative mx-auto">
-              <div aria-hidden className="lime-glow pointer-events-none absolute top-1/2 left-1/2 aspect-[1/1] h-[117%] -translate-x-1/2 -translate-y-1/2" />
+              <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 aspect-[1/1] h-[117%] -translate-x-1/2 -translate-y-1/2">
+                <LimeGlow />
+              </div>
               <PhoneFrame className="relative h-[560px] md:h-[620px]">
                 <PhoneScreen topColor={feat.topColor}>
                   <Image src={feat.screen} alt={feat.screenAlt} fill sizes="300px" className="object-cover object-top" />

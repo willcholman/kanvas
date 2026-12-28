@@ -180,6 +180,7 @@ export function GymMap({ headline, topStates }: { headline: number; topStates: s
     const phase = new Float32Array(LENS_WOBBLE.length);
     let entranceStart = reduce ? -Infinity : Number.NaN; // NaN = waiting to play
     let raf = 0;
+    let visible = false; // the canvas is on (or just off) screen; nothing is drawn otherwise
 
     const renderGlow = () => {
       glow = document.createElement("canvas");
@@ -207,13 +208,17 @@ export function GymMap({ headline, topStates }: { headline: number; topStates: s
       const m = mask.getContext("2d")!;
       m.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
       const edge = data.step * 1.1;
-      for (let i = 0; i < n; i++) {
-        const mg = m.createRadialGradient(xs[i], ys[i], 0, xs[i], ys[i], edge);
-        mg.addColorStop(0, "rgba(0,0,0,0.7)");
-        mg.addColorStop(1, "rgba(0,0,0,0)");
-        m.fillStyle = mg;
-        m.fillRect(xs[i] - edge, ys[i] - edge, edge * 2, edge * 2);
-      }
+      // Every land dot uses the same soft spot, so draw it once and stamp it.
+      const spot = document.createElement("canvas");
+      spot.width = spot.height = Math.max(2, Math.ceil(edge * 2 * k * dpr));
+      const s = spot.getContext("2d")!;
+      const mid = spot.width / 2;
+      const mg = s.createRadialGradient(mid, mid, 0, mid, mid, mid);
+      mg.addColorStop(0, "rgba(0,0,0,0.7)");
+      mg.addColorStop(1, "rgba(0,0,0,0)");
+      s.fillStyle = mg;
+      s.fillRect(0, 0, spot.width, spot.height);
+      for (let i = 0; i < n; i++) m.drawImage(spot, xs[i] - edge, ys[i] - edge, edge * 2, edge * 2);
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalCompositeOperation = "destination-in";
       g.drawImage(mask, 0, 0);
@@ -326,7 +331,7 @@ export function GymMap({ headline, topStates }: { headline: number; topStates: s
     };
 
     function kick() {
-      if (!raf) raf = requestAnimationFrame(frame);
+      if (!raf && visible) raf = requestAnimationFrame(frame);
     }
 
     engine.current = {
@@ -359,9 +364,18 @@ export function GymMap({ headline, topStates }: { headline: number; topStates: s
     const ro = new ResizeObserver(resize);
     ro.observe(box);
     resize();
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[entries.length - 1].isIntersecting; // several can arrive at once; the last is current
+        kick(); // catch up on anything that changed while it was away
+      },
+      { rootMargin: "100px 0px" },
+    );
+    io.observe(canvas);
 
     return () => {
       ro.disconnect();
+      io.disconnect();
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
